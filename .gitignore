@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+*.egg-info/
+.DS_Store
+
+# Java
+*.class
+*.log
+*.jar
+*.war
+*.ear
+target/
+.classpath
+.project
+.settings/
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+bin/
+pkg/
+vendor/
+
+# Node.js / React
+/frontend/node_modules/
+/frontend/build/
