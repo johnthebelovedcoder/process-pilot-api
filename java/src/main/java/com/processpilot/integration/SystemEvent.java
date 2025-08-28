@@ -1,14 +1,29 @@
 package com.processpilot.integration;
 
+import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+@Entity
+@Table(name = "system_events")
 public class SystemEvent {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     private String eventType;
     private LocalDateTime timestamp;
-    private Map<String, Object> payload;
+    @Column(columnDefinition = "json")
+    private String payloadJson; // Storing as JSON string
 
     // Getters and setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getEventType() {
         return eventType;
     }
@@ -25,11 +40,11 @@ public class SystemEvent {
         this.timestamp = timestamp;
     }
 
-    public Map<String, Object> getPayload() {
-        return payload;
+    public String getPayloadJson() {
+        return payloadJson;
     }
 
-    public void setPayload(Map<String, Object> payload) {
-        this.payload = payload;
+    public void setPayloadJson(String payloadJson) {
+        this.payloadJson = payloadJson;
     }
 }

@@ -1,23 +1,29 @@
 package com.processpilot.integration;
 
+import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Entity
+@Table(name = "processes")
 public class Process {
-    private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     private String name;
     private String description;
     private String owner;
-    private List<String> stakeholders;
+    @Column(columnDefinition = "json")
+    private String stakeholdersJson; // Storing as JSON string for simplicity
     private String version;
     private LocalDateTime lastUpdated;
 
     // Getters and setters
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -45,12 +51,12 @@ public class Process {
         this.owner = owner;
     }
 
-    public List<String> getStakeholders() {
-        return stakeholders;
+    public String getStakeholdersJson() {
+        return stakeholdersJson;
     }
 
-    public void setStakeholders(List<String> stakeholders) {
-        this.stakeholders = stakeholders;
+    public void setStakeholdersJson(String stakeholdersJson) {
+        this.stakeholdersJson = stakeholdersJson;
     }
 
     public String getVersion() {

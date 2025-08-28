@@ -1,14 +1,19 @@
 from pydantic import BaseModel
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from datetime import datetime
+from enum import Enum
 
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Float, Boolean
 from sqlalchemy.dialects.sqlite import JSON # For List[str] and Map
 from sqlalchemy.orm import relationship
 from .database import Base
 
+class MetricType(str, Enum):
+    PROCESS = "process"
+    STEP = "step"
+
 class Process(BaseModel): # Pydantic model for API
-    id: int
+    id: Optional[int] = None
     name: str
     description: str
     owner: str
@@ -47,7 +52,7 @@ class RawEventDB(Base): # SQLAlchemy model for database
     payload = Column(JSON)
 
 class ProcessStep(BaseModel):
-    id: int
+    id: Optional[int] = None
     process_id: int
     step_number: int
     description: str
@@ -73,13 +78,13 @@ class ProcessStepDB(Base):
     process = relationship("ProcessDB", back_populates="steps")
 
 class ProcessMetric(BaseModel):
-    id: int
-    process_id: int | None = None
-    step_id: int | None = None
+    id: Optional[int] = None
+    process_id: Optional[int] = None
+    step_id: Optional[int] = None
     metric_name: str
     metric_value: float
     timestamp: datetime
-    metric_type: str # 'process' or 'step'
+    metric_type: MetricType
 
 class ProcessMetricDB(Base):
     __tablename__ = "process_metrics"
@@ -90,7 +95,34 @@ class ProcessMetricDB(Base):
     metric_name = Column(String, index=True)
     metric_value = Column(Float)
     timestamp = Column(DateTime, default=datetime.now)
-    metric_type = Column(String)
+    metric_type: MetricType
 
     process = relationship("ProcessDB")
     step = relationship("ProcessStepDB")
+
+class User(BaseModel):
+    id: Optional[int] = None
+    username: str
+    email: Optional[str] = None
+    full_name: Optional[str] = None
+    disabled: Optional[bool] = False
+
+class UserInDB(User):
+    hashed_password: str
+
+class UserDB(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True)
+    email = Column(String, unique=True, index=True)
+    full_name = Column(String)
+    hashed_password = Column(String)
+    disabled = Column(Boolean, default=False)
+
+class UserCreate(User):
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str

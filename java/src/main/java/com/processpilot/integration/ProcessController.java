@@ -1,39 +1,45 @@
 package com.processpilot.integration;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @RestController
+@RequestMapping("/processes")
 public class ProcessController {
 
-    @GetMapping("/processes")
+    private static final Logger logger = LoggerFactory.getLogger(ProcessController.class);
+
+    @Autowired
+    private ProcessRepository processRepository;
+
+    @GetMapping
     public List<Process> getProcesses() {
-        List<Process> processes = new ArrayList<>();
+        try {
+            List<Process> processes = processRepository.findAll();
+            logger.info("Returning {} processes from database.", processes.size());
+            return processes;
+        } catch (Exception e) {
+            logger.error("Error getting processes: {}", e.getMessage());
+            throw new RuntimeException("Error retrieving processes", e);
+        }
+    }
 
-        Process p1 = new Process();
-        p1.setId(1);
-        p1.setName("Onboarding");
-        p1.setDescription("New employee onboarding process");
-        p1.setOwner("HR");
-        p1.setStakeholders(List.of("Hiring Manager", "IT"));
-        p1.setVersion("1.0");
-        p1.setLastUpdated(LocalDateTime.now());
-        processes.add(p1);
-
-        Process p2 = new Process();
-        p2.setId(2);
-        p2.setName("Procurement");
-        p2.setDescription("Procurement of new hardware");
-        p2.setOwner("Finance");
-        p2.setStakeholders(List.of("IT", "Department Head"));
-        p2.setVersion("1.2");
-        p2.setLastUpdated(LocalDateTime.now());
-        processes.add(p2);
-
-        return processes;
+    @PostMapping
+    public Process createProcess(@RequestBody Process process) {
+        try {
+            process.setLastUpdated(LocalDateTime.now());
+            Process savedProcess = processRepository.save(process);
+            logger.info("Created new process with ID: {}", savedProcess.getId());
+            return savedProcess;
+        } catch (Exception e) {
+            logger.error("Error creating process: {}", e.getMessage());
+            throw new RuntimeException("Error creating process", e);
+        }
     }
 }
